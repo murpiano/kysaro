@@ -104,7 +104,7 @@ function formatResult(result, {label = 'Commit message', brief = false} = {}) {
   }
 
   if (isInvalid) {
-    lines.push('', chalk.gray('  Rules: https://github.com/murpiano/kysaro#rules'));
+    lines.push('', chalk.gray('  Rules: https://github.com/murpiano/kysaro#configuration'));
   }
 
   return lines.join('\n') + '\n';

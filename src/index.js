@@ -30,7 +30,11 @@ function createLinter({cwd = process.cwd(), loader = {}} = {}) {
   return createPipeline(createConfiguration(cwd), loader);
 }
 
+const {lintBranch, createTemplate} = require('./workflow');
+
 module.exports = {
+  lintBranch,
+  createTemplate,
   lint,
   createLinter,
   pipeline,

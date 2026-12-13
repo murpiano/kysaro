@@ -14,7 +14,7 @@ const REPORTS_IGNORE = '.kysaro/*.md';
  */
 const SCHEMAS_PATH = '../../../node_modules/kysaro/src/settings/schemas';
 
-const SETTINGS_GROUPS = ['main', 'commits', 'resources'];
+const SETTINGS_GROUPS = ['main', 'commits', 'resources', 'workflow'];
 
 const WORKFLOW_PATH = path.join('.github', 'workflows', 'kysaro.yml');
 const WORKFLOW_TEMPLATE = path.join(__dirname, 'templates', 'kysaro.yml');

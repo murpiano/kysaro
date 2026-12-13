@@ -181,3 +181,32 @@ export declare class KysaroException extends Error {
     result: KysaroContract;
     code: string;
 }
+
+export interface BranchResult {
+    kind: 'branch';
+    rules: 'workflow';
+    original: string;
+    final: string;
+    status: ValidateStatusType;
+    ignored: boolean;
+    issues: IssueContract[];
+    deterministicFixes: DeterministicFixContract[];
+    suggestedFixes: SuggestedFixContract[];
+}
+
+/** Explicit branch checks run regardless of the automatic CI enabled flag. */
+export declare function lintBranch(name: string, options?: {cwd?: string}): BranchResult;
+
+/** Editable draft, checked against the project's message rules. */
+export declare function createTemplate(kind?: 'commit' | 'request' | 'merge', options?: {cwd?: string}): {
+    kind: 'commit' | 'request' | 'merge';
+    message: string;
+    rules: Record<string, unknown>;
+    sources: {types: string[] | null; scopes: string[] | null; tokens: string[] | null};
+    result: KysaroContract;
+};
+
+export declare function createTemplate(kind: 'branch', options?: {cwd?: string}): {
+    kind: 'branch'; message: string; rules: Record<string, unknown>;
+    sources: Record<string, never>; result: BranchResult;
+};
