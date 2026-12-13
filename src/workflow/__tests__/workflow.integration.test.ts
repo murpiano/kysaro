@@ -90,7 +90,7 @@ test('unknown template variables fail explicitly', async () => {
 });
 test('JSON success and validation failures use one envelope without stderr', async () => {
   for (const [message, code] of [['feat: add export', 0], ['bad', 1]] as const) {
-    const result = await cli(['-m', message, '--json']);
+    const result = await cli(['-m', message, '--type', 'commit', '--json']);
     expect(result.exitCode).toBe(code);
     expect(JSON.parse(result.stdout)).toMatchObject({schemaVersion: 1, exitCode: code});
     expect(result.stderr).toBe('');

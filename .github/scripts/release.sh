@@ -30,18 +30,6 @@ fi
 bump=0 # 0 none, 1 patch, 2 minor, 3 major
 breaking=() added=() fixed=()
 
-entry() {
-  local subject=$1 body=$2 paragraph
-  # First paragraph of the body, without trailers, joined into one line.
-  paragraph=$(printf '%s\n' "$body" | sed '/^[A-Za-z-]*: /d; /^BREAKING CHANGE/d' |
-    awk 'NF {printf "%s%s", sep, $0; sep = " "; seen = 1; next} seen {exit}')
-  if [ -n "$paragraph" ]; then
-    printf -- '- %s\n  %s' "$subject" "$paragraph"
-  else
-    printf -- '- %s' "$subject"
-  fi
-}
-
 while IFS= read -r -d $'\x1e' record; do
   record=${record#$'\n'}
   subject=${record%%$'\x1f'*}
@@ -55,7 +43,9 @@ while IFS= read -r -d $'\x1e' record; do
   # Subjects start in lower case; notes start with a capital unless the word is a name (iOS).
   first=${text%% *}
   [[ ${first:1} =~ [[:upper:]] ]] || text=${text^}
-  item=$(entry "$text" "$body")
+  # One bullet, the commit subject only - no commit-body prose. Keeps
+  # release notes thesis-short instead of a wall of implementation detail.
+  item="- $text"
   if [ -n "$bang" ] || grep -q '^BREAKING CHANGE' <<<"$body"; then
     breaking+=("$item")
     bump=3
@@ -92,11 +82,34 @@ trap 'rm -f "$notes"' EXIT
     printf '\n'
   }
   section 'Breaking changes' "${breaking[@]}"
-  section 'Added' "${added[@]}"
+  section 'New' "${added[@]}"
   section 'Fixed' "${fixed[@]}"
   remote=$(git remote get-url origin 2>/dev/null | sed -E 's#^git@github\.com:#https://github.com/#; s#\.git$##')
   [ -n "$remote" ] && printf 'Full diff: %s/compare/%s...%s\n' "$remote" "$last" "$tag"
 } >"$notes"
+
+# Drop an exact-duplicate bullet (two commits with the identical subject).
+# Reject non-English generated content.
+python3 - "$notes" <<'PY'
+import re
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+text = path.read_text()
+if re.search(r"[\u0400-\u04ff]", text):
+    raise SystemExit("Generated release notes must be strictly English; Cyrillic text found.")
+
+seen = set()
+out = []
+for line in text.splitlines():
+    if line.startswith("- "):
+        if line in seen:
+            continue
+        seen.add(line)
+    out.append(line)
+path.write_text("\n".join(out) + "\n")
+PY
 
 # CI reads a committed project copy; it never needs access to personal notes.
 template="$(git rev-parse --show-toplevel)/.github/release-notes.md"
