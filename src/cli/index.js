@@ -10,6 +10,8 @@ const {init, InitError} = require('./init');
 const {checkRange} = require('./range');
 const {runCi, CiError} = require('./ci');
 const {buildReport, writeReport, REPORT_MODE} = require('./report');
+const {loadWorkflow, lintBranch, createTemplate, mergeKind, WorkflowError, QUIET_LOADER} = require('../workflow');
+const {git} = require('./git');
 const {version} = require('../../package.json');
 
 const EXIT_CODE = {
@@ -30,11 +32,16 @@ const HELP = `Usage:
   kysaro < message.txt       Check a message from stdin
   kysaro --range <a>..<b>    Check every commit of a range
   kysaro ci                  Check the pull request and pushed commits in GitHub Actions
+  kysaro branch [name]       Check a named or current branch
+  kysaro template <kind>     Print a checked draft: branch, commit, request, merge
+  kysaro merge <file>        Check the exact proposed squash/merge message
   kysaro init                Set up the hook, settings, CI workflow and .gitignore
 
 Options:
   -m, --message <text>       Message to check
       --type <kind>          Message kind: commit, merge, request (detected by default)
+      --json                 Write one JSON object to stdout
+      --method <kind>        merge: squash (commit rules) or merge
       --force                init: overwrite existing hook, settings and workflow
   -h, --help                 Show help
   -v, --version              Show version
@@ -43,6 +50,8 @@ Exit codes: 0 valid or ignored, 1 invalid, 2 usage or settings error.
 `;
 
 const OPTIONS = {
+  json: {type: 'boolean'},
+  method: {type: 'string'},
   message: {type: 'string', short: 'm'},
   range: {type: 'string'},
   type: {type: 'string'},
@@ -119,7 +128,8 @@ function saveReport(entries, mode, io) {
 
 async function check(args, io) {
   const message = await readMessage(args, io);
-  const result = lint(message, {type: resolveType(args.values.type), cwd: io.cwd});
+  const result = safeCheck(() => lint(message, {type: resolveType(args.values.type), cwd: io.cwd, loader: io.json ? QUIET_LOADER : {}}));
+  if (io.json) return writeJson([{label: 'Commit message', result}], io);
   const mode = args.values.message === undefined && args.positionals.length === 1
     ? REPORT_MODE.HOOK
     : REPORT_MODE.MESSAGE;
@@ -163,6 +173,8 @@ function reportRange(checked, io, extra = []) {
     ...checked.map(({sha, result}) => ({label: commitLabel(sha), sha, result, mode: REPORT_MODE.RANGE}))
   ];
 
+  if (io.json) return writeJson(entries, io);
+
   entries.forEach(({label, result}) => {
     const text = formatResult(result, {label});
 
@@ -192,26 +204,28 @@ function reportRange(checked, io, extra = []) {
 }
 
 function runCiCommand(io) {
-  const linter = createLinter({cwd: io.cwd});
-  const {pullRequest, commits} = runCi({
+  const linter = createLinter({cwd: io.cwd, loader: io.json ? QUIET_LOADER : {}});
+  const {pullRequest, commits, branch, merge} = runCi({
     cwd: io.cwd,
     env: io.env,
-    check: (message, kind) => linter(message, kind)
+    check: (message, kind) => safeCheck(() => linter(message, kind))
   });
 
   const extra = pullRequest
     ? [{label: `Pull request #${pullRequest.number}`, result: pullRequest.result, mode: REPORT_MODE.PULL_REQUEST}]
     : [];
 
+  if (branch) extra.push({label: 'Branch', result: branch});
+  if (merge) extra.push({label: 'Proposed merge message', result: merge});
   return reportRange(commits, io, extra);
 }
 
 function runRange(args, io) {
-  const linter = createLinter({cwd: io.cwd});
+  const linter = createLinter({cwd: io.cwd, loader: io.json ? QUIET_LOADER : {}});
   const checked = checkRange({
     revisions: [args.values.range],
     cwd: io.cwd,
-    check: (message, kind) => linter(message, kind)
+    check: (message, kind) => safeCheck(() => linter(message, kind))
   });
 
   if (checked === null) {
@@ -228,6 +242,41 @@ function runInit(args, io) {
   return EXIT_CODE.OK;
 }
 
+function safeCheck(check) {
+  try { return check(); } catch (error) {
+    if (error.result) return error.result;
+    throw error;
+  }
+}
+
+function writeJson(entries, io, extra = {}) {
+  const exitCode = entries.some(({result}) => hasConfigurationError(result)) ? EXIT_CODE.ERROR
+    : entries.some(({result}) => result.status === VALIDATE_STATUS.INVALID) ? EXIT_CODE.INVALID : EXIT_CODE.OK;
+  io.stdout.write(JSON.stringify({schemaVersion: 1, exitCode, results: entries, ...extra}) + '\n');
+  return exitCode;
+}
+
+async function runWorkflow(args, io) {
+  const [command, ...positionals] = args.positionals;
+  if (command === 'branch') {
+    if (positionals.length > 1) throw new UsageError('Pass at most one branch name');
+    const name = positionals[0] ?? git(['symbolic-ref', '--quiet', '--short', 'HEAD'], io.cwd);
+    if (!name) throw new UsageError('No current branch (detached HEAD or not a repository); pass a branch name');
+    return reportRange([], io, [{label: 'Branch', result: lintBranch(name, {cwd: io.cwd})}]);
+  }
+  if (command === 'template') {
+    if (positionals.length !== 1) throw new UsageError('Pass one template kind: branch, commit, request, merge');
+    const draft = createTemplate(positionals[0], {cwd: io.cwd});
+    const entries = [{label: 'Template', result: draft.result}];
+    if (io.json) return writeJson(entries, io, {template: draft.message, rules: draft.rules, sources: draft.sources});
+    io.stdout.write(draft.message + '\n');
+    return reportRange([], io, entries);
+  }
+  const method = args.values.method || loadWorkflow(io.cwd).merge.method;
+  const kind = mergeKind(method) === COMMIT_TYPE.COMMIT ? 'commit' : 'merge';
+  return check({...args, positionals, values: {...args.values, type: kind}}, io);
+}
+
 /**
  * Runs the CLI.
  *
@@ -242,11 +291,17 @@ async function run(argv, io = {}) {
     stdout: process.stdout,
     stderr: process.stderr,
     env: process.env,
-    ...io
+    ...io,
+    json: argv.includes('--json')
   };
 
   try {
     const args = parseArgs({args: argv, options: OPTIONS, allowPositionals: true});
+
+    streams.json = Boolean(args.values.json);
+    if (streams.json && (args.values.help || args.values.version || args.positionals[0] === 'init')) {
+      throw new UsageError('--json is supported for checks and templates only');
+    }
 
     if (args.values.help) {
       streams.stdout.write(HELP);
@@ -256,6 +311,21 @@ async function run(argv, io = {}) {
     if (args.values.version) {
       streams.stdout.write(`${version}\n`);
       return EXIT_CODE.OK;
+    }
+
+    const command = args.positionals[0];
+    if (args.values.method && command !== 'merge') throw new UsageError('--method is only supported by merge');
+    if (['branch', 'template', 'ci', 'init'].includes(command) &&
+      (args.values.message !== undefined || args.values.range !== undefined || args.values.type !== undefined)) {
+      throw new UsageError('Message, range and type options cannot be combined with this command');
+    }
+    if (command === 'merge' && (args.values.range !== undefined || args.values.type !== undefined)) {
+      throw new UsageError('Use --method with merge, without --range or --type');
+    }
+    if (['ci', 'init'].includes(command) && args.positionals.length !== 1) throw new UsageError('Unexpected command arguments');
+
+    if (['branch', 'template', 'merge'].includes(args.positionals[0])) {
+      return await runWorkflow(args, streams);
     }
 
     if (args.positionals[0] === 'init') {
@@ -272,8 +342,9 @@ async function run(argv, io = {}) {
 
     return await check(args, streams);
   } catch (error) {
-    if (error instanceof UsageError || error instanceof InitError || error instanceof CiError || error.code?.startsWith?.('ERR_PARSE_ARGS')) {
-      streams.stderr.write(`[kysaro] ${error.message}\n`);
+    if (error instanceof UsageError || error instanceof InitError || error instanceof CiError || error instanceof WorkflowError || error.code === 'ENOENT' || error.code === 'EACCES' || error.code?.startsWith?.('ERR_PARSE_ARGS')) {
+      if (streams.json) streams.stdout.write(JSON.stringify({schemaVersion: 1, exitCode: EXIT_CODE.ERROR, results: [], error: {code: 'USAGE_OR_SETTINGS_ERROR', message: error.message}}) + '\n');
+      else streams.stderr.write(`[kysaro] ${error.message}\n`);
       return EXIT_CODE.ERROR;
     }
 

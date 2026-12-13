@@ -1,4 +1,5 @@
 const fs = require('fs');
+const {loadWorkflow, lintBranch, mergeKind} = require('../workflow');
 
 const {COMMIT_TYPE} = require('../all/const/const');
 const {hasCommit, newCommitsRevisions} = require('./git');
@@ -74,7 +75,12 @@ function runCi({cwd, env, check}) {
       throw new CiError('Cannot list pull request commits. Use actions/checkout with fetch-depth: 0');
     }
 
+    const workflow = loadWorkflow(cwd);
+    const branch = workflow.branch.enabled ? lintBranch(pullRequest.head?.ref || '', {cwd}) : null;
+    const merge = workflow.merge.enabled ? check(pullRequestMessage(pullRequest), mergeKind(workflow.merge.method)) : null;
     return {
+      ...(branch ? {branch} : {}),
+      ...(merge ? {merge} : {}),
       pullRequest: {
         number: pullRequest.number,
         result: check(pullRequestMessage(pullRequest), COMMIT_TYPE.REQUEST)
@@ -91,7 +97,9 @@ function runCi({cwd, env, check}) {
       throw new CiError('Cannot list pushed commits. Use actions/checkout with fetch-depth: 0');
     }
 
-    return {pullRequest: null, commits};
+    const workflow = loadWorkflow(cwd);
+    const branch = revisions && workflow.branch.enabled ? lintBranch(event.ref.slice(BRANCH_PREFIX.length), {cwd}) : null;
+    return {pullRequest: null, commits, ...(branch ? {branch} : {})};
   }
 
   return {pullRequest: null, commits: []};

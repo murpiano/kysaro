@@ -25,6 +25,7 @@ const STATUS_ICON = {
 };
 
 const KIND_LABEL = {
+  branch: 'branch',
   [COMMIT_TYPE.COMMIT]: 'commit',
   [COMMIT_TYPE.MERGE]: 'merge commit',
   [COMMIT_TYPE.REQUEST]: 'pull request'
@@ -41,6 +42,7 @@ function issueLine(issue) {
 }
 
 function rulesFile(result, cwd) {
+  if (result.rules === 'workflow') return '`workflow/workflow.json`';
   if (!result.rules) {
     return '—';
   }
@@ -115,6 +117,7 @@ function messageLines(result, issues) {
 }
 
 function fixInstructions(entry, mode) {
+  if (entry.result.kind === 'branch') return ['Choose a branch name matching `workflow/workflow.json`, then run `kysaro branch <name>`.'];
   const {result, sha} = entry;
 
   if (result.issues.some(issue => issue.code === ISSUE_CODE.COMMIT_NOT_SQUASHED)) {

@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../src/settings/schemas/workflow.schema.json",
+  "branch": {"enabled": true},
+  "merge": {"enabled": true, "method": "squash"}
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {"type": "string"},
+    "branch": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "pattern": {"type": "string", "minLength": 1},
+        "ignore": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "maxLength": {"type": "integer", "minimum": 1, "maximum": 1024},
+        "example": {"type": "string", "minLength": 1}
+      }
+    },
+    "merge": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "method": {"enum": ["squash", "merge"]}
+      }
+    },
+    "templates": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "commit": {"type": "string", "minLength": 1},
+        "request": {"type": "string", "minLength": 1},
+        "merge": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}
