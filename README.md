@@ -17,6 +17,10 @@ Check branch names, individual messages, commit ranges, and PR titles and descri
 
 ## How it works
 
+A failed commit check shows the violated rules and a suggested correction:
+
+![Kysaro report showing subject errors and a corrected commit message](docs/screenshot.png)
+
 Local `commit-msg` hooks check messages before Git records them. GitHub Actions checks pushed commits and PR content. Branch and proposed merge checks are opt-in, so upgrading does not add new restrictions to existing projects.
 
 | Context | Rules |
