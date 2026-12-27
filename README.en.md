@@ -207,7 +207,6 @@ src/settings/   Distributed defaults and JSON Schemas
 
 ## Rough edges
 
-- Formatting checks cannot verify whether a description is accurate or tests really ran.
 - GitHub creates server-side commits without local hooks. Candidate checks cannot prevent a later manual message edit.
 - `fixup!`, `squash!` and `amend!` messages are allowed locally but must be squashed before CI passes. Reverts are skipped by default.
 - Legacy `generator`, `analyzer` and `fixer` configuration fields remain for compatibility; those pipeline stages are inactive. The `template` command is independent of them.
