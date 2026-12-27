@@ -3,10 +3,8 @@
 Русский&emsp;[English](README.en.md)
 
 <p>
-  <img src="docs/screenshot-ru.png" width="100%" alt="Отчёт Kysaro: ошибки заголовка и исправленный пример сообщения коммита">
+  <img src="docs/screenshot.png" width="100%" alt="Отчёт Kysaro: ошибки заголовка и исправленный пример сообщения коммита">
 </p>
-
-Перевод примера отчёта. Вывод CLI остаётся на английском.
 
 ---
 
