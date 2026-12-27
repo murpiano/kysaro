@@ -1,46 +1,50 @@
 # Kysaro
 
+Русский&emsp;[English](README.en.md)
+
 <p>
-  <img src="docs/screenshot.png" width="100%" alt="Kysaro report showing subject errors and a corrected commit message">
+  <img src="docs/screenshot-ru.png" width="100%" alt="Отчёт Kysaro: ошибки заголовка и исправленный пример сообщения коммита">
 </p>
+
+Перевод примера отчёта. Вывод CLI остаётся на английском.
 
 ---
 
-Keep branch names, commits and pull requests consistent across your projects. Kysaro checks your Git conventions locally and in CI, explains violations, and supplies checked message drafts for people and automation.
+Соблюдайте единые правила именования веток, коммитов и pull request во всех проектах. Kysaro проверяет соглашения Git локально и в CI, объясняет ошибки и готовит проверяемые черновики сообщений для ручной работы и автоматизации.
 
 [![npm](https://img.shields.io/npm/v/kysaro)](https://www.npmjs.com/package/kysaro)
 [![CI](https://github.com/murpiano/kysaro/actions/workflows/ci.yml/badge.svg)](https://github.com/murpiano/kysaro/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/murpiano/kysaro?color=informational)](https://github.com/murpiano/kysaro/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-informational)](LICENSE)
 
-[Download](https://www.npmjs.com/package/kysaro)
+[Скачать](https://www.npmjs.com/package/kysaro)
 
-[Install](#install)&emsp;[CLI](#cli)&emsp;[Configuration](#configuration)&emsp;[Testing](#testing)
+[Установка](#установка)&emsp;[CLI](#cli)&emsp;[Настройка](#настройка)&emsp;[Проверка](#проверка)
 
-## What you can do
+## Возможности
 
-Check branch names, individual messages, commit ranges, and PR titles and descriptions. Produce editable commit, PR and merge drafts from project settings. Validate the exact proposed squash or merge message before merging. Read errors in a terminal, a Markdown report, or JSON with stable issue codes.
+Проверяйте названия веток, отдельные сообщения, диапазоны коммитов, заголовки и описания PR. Создавайте редактируемые черновики коммитов, PR и слияний по настройкам проекта. Проверяйте точный текст будущего squash- или merge-коммита перед слиянием. Читайте ошибки в терминале, Markdown-отчёте или JSON со стабильными кодами ошибок.
 
-## How it works
+## Как это работает
 
-Local `commit-msg` hooks check messages before Git records them. GitHub Actions checks pushed commits and PR content. Branch and proposed merge checks are opt-in, so upgrading does not add new restrictions to existing projects.
+Локальные хуки `commit-msg` проверяют сообщения до записи коммита. GitHub Actions проверяет отправленные коммиты и содержимое PR. Автоматические проверки веток и будущего сообщения слияния включаются отдельно: обновление не добавляет ограничений существующим проектам.
 
-| Context | Rules |
+| Контекст | Правила |
 | --- | --- |
-| Commit or squash message | `commits/commit.json` |
-| Merge commit with multiple parents | `commits/merge.json` |
-| PR title and description | `commits/request.json` |
-| Branch name, templates, proposed CI merge | `workflow/workflow.json` |
+| Коммит или squash-коммит | `commits/commit.json` |
+| Merge-коммит с несколькими родителями | `commits/merge.json` |
+| Заголовок и описание PR | `commits/request.json` |
+| Название ветки, шаблоны, проверка будущего слияния в CI | `workflow/workflow.json` |
 
-A template is an editable starting point. Its validation confirms formatting, not the truth or quality of its description. Kysaro does not change messages, rename branches, or perform merges.
+Шаблон – отправная точка для редактирования. Проверка подтверждает формат, а не достоверность или качество описания. Kysaro не меняет сообщения, не переименовывает ветки и не выполняет слияния.
 
-## Install
+## Установка
 
-[Download](https://www.npmjs.com/package/kysaro)
+[Скачать](https://www.npmjs.com/package/kysaro)
 
-### For users
+### Для пользователей
 
-Install in the repository you want to check:
+Установите пакет в репозитории, который хотите проверять:
 
 ```sh
 npm install --save-dev kysaro
@@ -48,13 +52,13 @@ npx kysaro init
 npx kysaro -m "feat: add export"
 ```
 
-The initializer installs a `commit-msg` hook, copies settings, adds `.github/workflows/kysaro.yml`, and ignores generated reports. Existing files are preserved. Run it again after upgrading to add missing settings files; use `--force` only when you intend to replace existing configuration.
+Инициализация устанавливает хук `commit-msg`, копирует настройки, добавляет `.github/workflows/kysaro.yml` и исключает сгенерированные отчёты из Git. Существующие файлы сохраняются. После обновления повторите инициализацию, чтобы добавить недостающие настройки. Используйте `--force` только для намеренной замены конфигурации.
 
-With Husky present, the hook goes in `.husky`; otherwise Kysaro uses Git's hooks directory. Commit settings and the workflow. Local Git hooks are not copied by a clone; use your existing shared-hook setup to install them for contributors.
+Если установлен Husky, хук помещается в `.husky`, иначе – в каталог хуков Git. Добавьте настройки и workflow в коммит. Локальные хуки Git не копируются при клонировании: подключайте их для участников через принятый в проекте механизм общих хуков.
 
-### For developers
+### Для разработчиков
 
-Requires Node.js 20 or later, npm, and Git.
+Нужны Node.js 20 или новее, npm и Git.
 
 ```sh
 git clone https://github.com/murpiano/kysaro.git
@@ -63,36 +67,36 @@ npm ci
 node bin/cli.js --help
 ```
 
-The CLI runs directly from source; no build step is required. `npm ci` installs this repository's Husky hooks.
+CLI работает прямо из исходников, сборка не нужна. `npm ci` устанавливает хуки Husky этого репозитория.
 
-## Requirements
+## Требования
 
-Node.js 20 or later. Git is required for initialization, branch checks and commit ranges. CI integration requires GitHub Actions and a full checkout (`fetch-depth: 0`).
+Node.js 20 или новее. Git нужен для инициализации, проверки веток и диапазонов коммитов. Интеграции CI нужны GitHub Actions и полная история репозитория (`fetch-depth: 0`).
 
 ## CLI
 
 ```text
-kysaro <file>                         Check a message file
-kysaro -m <message>                   Check a message
-kysaro < message.txt                  Check stdin
-kysaro --range <base>..<head>          Check a commit range
-kysaro branch [name]                  Check a named or current branch
-kysaro template <kind>                Draft: branch, commit, request, merge
-kysaro merge <file> --method squash   Check the exact squash message
-kysaro merge <file> --method merge    Check the exact merge commit message
-kysaro ci                            Check GitHub Actions event content
-kysaro init                          Set up hooks, settings and CI
+kysaro <file>                         Проверить файл сообщения
+kysaro -m <message>                   Проверить сообщение
+kysaro < message.txt                  Прочитать сообщение из stdin
+kysaro --range <base>..<head>          Проверить диапазон коммитов
+kysaro branch [name]                  Проверить указанную или текущую ветку
+kysaro template <kind>                Черновик: branch, commit, request, merge
+kysaro merge <file> --method squash   Проверить точный текст squash-коммита
+kysaro merge <file> --method merge    Проверить точный текст merge-коммита
+kysaro ci                            Проверить событие GitHub Actions
+kysaro init                          Настроить хуки, правила и CI
 
---json             Checks/templates: write one JSON object to stdout
---type <kind>      Message checks: commit, request or merge
---force            init: replace existing files
---help             Show help
---version          Show version
+--json             Проверки/шаблоны: один JSON-объект в stdout
+--type <kind>      Тип сообщения: commit, request или merge
+--force            init: заменить существующие файлы
+--help             Показать справку
+--version          Показать версию
 ```
 
-Exit codes: `0` valid or ignored, `1` validation failure, `2` usage or settings error. Ordinary successful checks are silent. Text checks write `.kysaro/report.md` when `.kysaro` exists and a GitHub job summary when available. JSON mode does not write reports.
+Коды завершения: `0` – проверка пройдена или сообщение пропущено, `1` – нарушение правил, `2` – ошибка вызова или настроек. Успешная обычная проверка не выводит текст. Текстовые проверки записывают `.kysaro/report.md`, если каталог `.kysaro` существует, и сводку задания GitHub, если она доступна. Режим JSON не записывает отчёты.
 
-### Automation
+### Автоматизация
 
 ```sh
 npx kysaro branch feat/add-export --json
@@ -100,19 +104,19 @@ npx kysaro template request --json
 npx kysaro -m "feat: add export" --json
 ```
 
-The JSON envelope has `schemaVersion: 1`, `exitCode`, and `results`. Each entry contains a label and a result with `status`, `issues`, and available fix suggestions. Issues include `code`, `path`, `message` and rule-specific `meta`. Usage errors have an `error` object. Template output also contains `template`, resolved `rules`, and allowed `sources`. Always check the exit code: a custom template can violate stricter project rules.
+JSON содержит `schemaVersion: 1`, `exitCode` и `results`. Каждый элемент включает метку и результат с `status`, `issues` и доступными предложениями исправлений. Ошибки содержат `code`, `path`, `message` и зависящие от правила `meta`. Ошибки вызова возвращаются в объекте `error`. Вывод шаблона также содержит `template`, разрешённые `rules` и допустимые `sources`. Всегда проверяйте код завершения: пользовательский шаблон может нарушать более строгие правила проекта.
 
-### Before merging
+### Перед слиянием
 
-Prepare the exact title and body in a file, then check it:
+Запишите точные заголовок и тело сообщения в файл и проверьте его:
 
 ```sh
 npx kysaro merge /tmp/merge-message.txt --method squash
 ```
 
-Pass that same title and body to your merge tool. Squash uses ordinary commit rules, including line limits; a valid PR description may fail those rules. With `merge.enabled`, CI also checks the candidate formed from the current PR title and description. Require the `kysaro` status check and configure GitHub to use those fields. Editing the final message in GitHub can still bypass this candidate check.
+Передайте инструменту слияния тот же текст. Squash использует правила обычного коммита, включая ограничения длины строк: корректное описание PR может их нарушать. При `merge.enabled` CI дополнительно проверяет сообщение, составленное из текущих заголовка и описания PR. Сделайте статус `kysaro` обязательным и настройте GitHub на использование этих полей. Ручное изменение итогового сообщения в GitHub всё ещё позволяет обойти проверку кандидата.
 
-### Node.js API
+### API Node.js
 
 ```js
 const {lint, createLinter, lintBranch, createTemplate, COMMIT_TYPE} = require('kysaro');
@@ -127,28 +131,28 @@ lintBranch('feat/add-export');
 createTemplate('request'); // {message, rules, sources, result}
 ```
 
-All four entry points accept a `cwd` option for the project root. `parseMessage(message)` exposes the message AST. TypeScript declarations are included.
+Все четыре точки входа принимают `cwd` с корнем проекта. `parseMessage(message)` возвращает AST сообщения. Декларации TypeScript включены в пакет.
 
-## Configuration
+## Настройка
 
-Settings live under `.kysaro/settings`. Missing message files use package defaults. Inspect diagnostics for invalid message settings; loading failures can block checks. Workflow settings reject invalid JSON, unknown properties and malformed patterns instead of silently disabling checks.
+Настройки находятся в `.kysaro/settings`. При отсутствии файлов правил сообщений используются настройки пакета. Некорректные настройки отражаются в диагностике; ошибки загрузки могут блокировать проверку. Настройки рабочего процесса отклоняют ошибочный JSON, неизвестные свойства и некорректные шаблоны вместо молчаливого отключения проверок.
 
-| File | Purpose |
+| Файл | Назначение |
 | --- | --- |
-| `main/main.json` | Normalization, severity and ignored message kinds |
-| `commits/commit.json` | Ordinary commit and squash rules |
-| `commits/request.json` | PR title and description rules |
-| `commits/merge.json` | Merge commit rules |
-| `resources/types.json`, `scopes.json`, `tokens.json` | Allowed values |
-| `workflow/workflow.json` | Branch policy, merge candidate checks and templates |
+| `main/main.json` | Нормализация, уровни ошибок и пропускаемые виды сообщений |
+| `commits/commit.json` | Правила обычных и squash-коммитов |
+| `commits/request.json` | Правила заголовка и описания PR |
+| `commits/merge.json` | Правила merge-коммитов |
+| `resources/types.json`, `scopes.json`, `tokens.json` | Допустимые значения |
+| `workflow/workflow.json` | Правила веток, проверки будущего слияния и шаблоны |
 
-Files include JSON Schema references for editor completion. `fromFiles` resource paths are relative to the declaring settings file.
+Файлы содержат ссылки на JSON Schema для подсказок редактора. Пути `fromFiles` считаются относительно файла настроек, в котором они указаны.
 
-The default message header is `type(scope): subject`, with optional scope, lowercase type, and a subject of at least five characters without a trailing period. Headers allow 72 characters (80 for merges). PR and merge bodies require at least 50 characters. Ordinary commit body/footer lines allow 72 characters.
+Формат заголовка по умолчанию: `type(scope): subject`. Область scope необязательна, тип пишется строчными буквами, описание содержит минимум пять символов и не заканчивается точкой. Заголовок ограничен 72 символами, для merge – 80. Тело PR и merge-сообщения должно содержать минимум 50 символов. Строки тела и footer обычного коммита ограничены 72 символами.
 
-### Branches and merge candidates
+### Ветки и будущие сообщения слияния
 
-Enable the new automatic checks explicitly:
+Новые автоматические проверки включаются явно:
 
 ```json
 {
@@ -164,13 +168,13 @@ Enable the new automatic checks explicitly:
 }
 ```
 
-Workflow properties merge with defaults; arrays replace defaults. `pattern` is a JavaScript regular expression without delimiters, matched against the whole name. `ignore` supports exact names and `*` wildcards; invalid Git names always fail. Explicit `branch` checks run even when automatic CI checking is disabled. PR checks use the source branch, not the checkout's detached HEAD.
+Свойства workflow объединяются со значениями по умолчанию; массивы заменяются целиком. `pattern` – регулярное выражение JavaScript без разделителей, проверяющее всё название. `ignore` поддерживает точные имена и маски `*`; недопустимые в Git имена всегда отклоняются. Явная команда `branch` проверяет ветку даже при отключённой автоматической проверке в CI. Для PR проверяется исходная ветка, а не detached HEAD рабочей копии.
 
-### Templates
+### Шаблоны
 
-`kysaro template branch` prints and validates `branch.example` against the branch policy.
+`kysaro template branch` выводит `branch.example` и проверяет его по правилам веток.
 
-The default template for each message kind is `{{header}}{{body}}`. The header uses allowed types/scopes and case rules; the body is added when required. Override individual drafts in `workflow/workflow.json`:
+Стандартный шаблон каждого типа сообщения – `{{header}}{{body}}`. Заголовок учитывает допустимые типы, области и регистр; тело добавляется, если требуется. Отдельные шаблоны можно изменить в `workflow/workflow.json`:
 
 ```json
 {
@@ -180,11 +184,11 @@ The default template for each message kind is `{{header}}{{body}}`. The header u
 }
 ```
 
-Only `{{header}}` and `{{body}}` are substituted. The final draft is checked against the project's message rules and returned with diagnostics. Adjust custom drafts for special length, footer or breaking-change requirements.
+Подставляются только `{{header}}` и `{{body}}`. Итоговый черновик проверяется по правилам сообщений проекта и возвращается с диагностикой. Учитывайте особые ограничения длины, footer и требования к несовместимым изменениям.
 
-See [the message configuration reference](docs/SPEC.md) for detailed message rules and issue codes. Workflow commands are documented above.
+Подробные правила сообщений и коды ошибок – в [справочнике конфигурации](docs/SPEC.md). Команды рабочего процесса описаны выше.
 
-## Testing
+## Проверка
 
 ```sh
 npm test
@@ -192,23 +196,23 @@ npm run test:coverage
 npm pack --dry-run
 ```
 
-Tests cover parsing, settings, validation, hooks, CLI output, branch policy, drafts, commit ranges and CI merge candidates. CI runs on Node.js 20, 22 and 24 and checks package contents. Releases follow successful CI on `main`; npm publication uses the verified release tag as the package version.
+Тесты проверяют разбор сообщений, настройки, валидацию, хуки, вывод CLI, правила веток, черновики, диапазоны коммитов и кандидатов слияния в CI. CI работает на Node.js 20, 22 и 24 и проверяет состав пакета. Выпуски следуют за успешным CI в `main`; при публикации npm версия пакета берётся из проверенного тега релиза.
 
-## Where things live
+## Структура проекта
 
 ```text
-src/cli/        Commands, hooks, GitHub Actions integration and reports
-src/workflow/   Branch policy and checked message templates
-src/lib/        Message parsing, loading and validation
-src/settings/   Distributed defaults and JSON Schemas
+src/cli/        Команды, хуки, интеграция GitHub Actions и отчёты
+src/workflow/   Правила веток и проверяемые шаблоны сообщений
+src/lib/        Разбор сообщений, загрузка настроек и валидация
+src/settings/   Настройки по умолчанию и JSON Schema
 ```
 
-## Rough edges
+## Ограничения
 
-- Formatting checks cannot verify whether a description is accurate or tests really ran.
-- GitHub creates server-side commits without local hooks. Candidate checks cannot prevent a later manual message edit.
-- `fixup!`, `squash!` and `amend!` messages are allowed locally but must be squashed before CI passes. Reverts are skipped by default.
-- Legacy `generator`, `analyzer` and `fixer` configuration fields remain for compatibility; those pipeline stages are inactive. The `template` command is independent of them.
+- Проверка формата не подтверждает достоверность описания и фактическое выполнение тестов.
+- GitHub создаёт серверные коммиты без локальных хуков. Проверка кандидата не предотвращает последующее ручное изменение сообщения.
+- Сообщения `fixup!`, `squash!` и `amend!` разрешены локально, но перед успешным CI такие коммиты нужно объединить. Revert-коммиты по умолчанию пропускаются.
+- Старые поля `generator`, `analyzer` и `fixer` сохранены для совместимости; соответствующие этапы неактивны. Команда `template` от них не зависит.
 
 ---
 
